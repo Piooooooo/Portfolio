@@ -27,11 +27,12 @@ import {
   SiPostgresql,
   SiPython,
   SiReact,
+  SiSupabase,
   SiTailwindcss,
   SiTypescript,
   SiVercel,
 } from "react-icons/si";
-import { TbApi, TbBinaryTree, TbSitemap } from "react-icons/tb";
+import { TbApi, TbBinaryTree, TbChartArea, TbSitemap } from "react-icons/tb";
 import { VscVscode } from "react-icons/vsc";
 
 type Tech = {
@@ -64,6 +65,9 @@ export const techMeta: Record<string, Tech> = {
   "OpenAI API": { Icon: TbApi, color: "#10A37F" },
   "GitHub API": { Icon: SiGithub },
   "Chart.js": { Icon: FiCpu, color: "#FF6384" },
+
+  Supabase: { Icon: SiSupabase, color: "#3ECF8E" },
+  Recharts: { Icon: TbChartArea, color: "#FF6384" },
 
   MySQL: { Icon: SiMysql, color: "#4479A1" },
   MongoDB: { Icon: SiMongodb, color: "#47A248" },

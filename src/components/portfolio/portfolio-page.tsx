@@ -65,7 +65,14 @@ import {
 } from "react-icons/si";
 import profilePhoto from "../../../public/profile.jpg";
 import { CountUp, GrowRule } from "../site/motion";
-import { CoverArt, IconTile, MetaChip, TechPill, hueFor } from "./ui";
+import {
+  CoverArt,
+  IconTile,
+  MetaChip,
+  ProjectVisual,
+  TechPill,
+  hueFor,
+} from "./ui";
 import Footer from "../site/footer";
 import Navbar from "../site/navbar";
 
@@ -673,7 +680,9 @@ function ProjectsSection() {
               className="flex flex-col"
             >
               <motion.div variants={detailItem} className="relative">
-                <CoverArt
+                <ProjectVisual
+                  thumbnail={project.thumbnail}
+                  alt={`${project.title} screenshot`}
                   Icon={ProjectIcon}
                   hue={projectHue}
                   className="h-52 rounded-none border-0 border-b border-line sm:h-64"
@@ -749,9 +758,6 @@ function ProjectsSection() {
         </article>
       </div>
 
-      <p className="mt-4 text-xs text-muted">
-        Tip: focus the list and use the arrow keys to move between projects.
-      </p>
     </Section>
   );
 }

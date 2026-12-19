@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { IconType } from "react-icons";
 import { techMeta } from "./tech-icons";
 
@@ -88,5 +89,42 @@ export function MetaChip({
       <Icon className="h-3.5 w-3.5 text-accent" />
       {children}
     </span>
+  );
+}
+
+/**
+ * A project's visual: a real screenshot when the project has one, otherwise
+ * the generated cover art. Keeps every card the same shape either way.
+ */
+export function ProjectVisual({
+  thumbnail,
+  alt,
+  Icon,
+  hue,
+  className = "",
+  sizes = "(max-width: 1024px) 100vw, 60vw",
+}: {
+  thumbnail?: string;
+  alt: string;
+  Icon: IconType;
+  hue: string;
+  className?: string;
+  sizes?: string;
+}) {
+  if (!thumbnail) {
+    return <CoverArt Icon={Icon} hue={hue} className={className} />;
+  }
+
+  return (
+    <div className={`relative overflow-hidden bg-canvas-alt ${className}`}>
+      <Image
+        src={thumbnail}
+        alt={alt}
+        fill
+        sizes={sizes}
+        /* object-top keeps the app's header and nav in frame when cropped */
+        className="object-cover object-top"
+      />
+    </div>
   );
 }

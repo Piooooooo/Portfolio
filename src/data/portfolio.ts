@@ -22,6 +22,11 @@ export type Project = {
   status?: string;
   /** Pinned projects get a marker in the list. */
   pinned?: boolean;
+  /**
+   * Path under /public to a real screenshot, e.g. "/projects/trackify.jpg".
+   * When absent the card falls back to generated cover art.
+   */
+  thumbnail?: string;
 };
 
 export type Paper = {
@@ -155,15 +160,34 @@ export const skillGroups: SkillGroup[] = [
 
 export const projects: Project[] = [
   {
+    title: "Trackify",
+    role: "Solo Developer",
+    status: "In development",
+    pinned: true,
+    description:
+      "A personal daily dashboard that pulls todos, expenses, workouts, water intake, habits, mood and sleep into one view, with daily goals, progress bars and streaks.",
+    stack: [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "Supabase",
+      "Recharts",
+    ],
+    githubLink: "https://github.com/Piooooooo/Trackify",
+    liveDemoLink: "https://trackify-sepia.vercel.app/",
+    thumbnail: "/projects/trackify.jpg",
+  },
+  {
     title: "Portfolio Website",
     role: "Solo Developer",
     status: "Live",
     pinned: true,
     description:
-      "A polished developer portfolio showcasing skills, projects, and a modern interface designed for internship-ready presentation.",
+      "This site. A light/dark theme system, a static blog with tag filtering, generated OG images and a downloadable CV, deployed on Vercel.",
     stack: ["Next.js", "TypeScript", "Tailwind CSS", "Framer Motion"],
-    githubLink: "#",
-    liveDemoLink: "#",
+    githubLink: "https://github.com/Piooooooo/Portfolio",
+    liveDemoLink: "https://portfolio-flame-delta-61.vercel.app/",
   },
   {
     title: "Student Management System",
