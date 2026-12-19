@@ -1,154 +1,463 @@
 @import "tailwindcss";
 
+/* ---------------------------------------------------------------
+   Theme tokens. Light is the default; [data-theme="dark"] overrides.
+   --------------------------------------------------------------- */
 :root {
-  --background: #05070e;
-  --foreground: #f5f7ff;
+  --canvas: #fbfaf8;
+  --canvas-alt: #f3f1ed;
+  --surface: #ffffff;
+  --ink: #12141a;
+  --muted: #5b6270;
+  --line: #e4e1db;
+  --accent: #0d7f76;
+  --accent-soft: #d8f2ee;
+  --accent-ink: #ffffff;
+  --frame: #bdece5;
+  --shadow: 0 1px 2px rgba(18, 20, 26, 0.04), 0 8px 24px rgba(18, 20, 26, 0.06);
+}
+
+[data-theme="dark"] {
+  --canvas: #0b0d12;
+  --canvas-alt: #10131a;
+  --surface: #141822;
+  --ink: #f2f5fa;
+  --muted: #98a1b2;
+  --line: #242a36;
+  --accent: #5eead4;
+  --accent-soft: rgba(94, 234, 212, 0.12);
+  --accent-ink: #06211d;
+  --frame: #15433d;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-canvas-alt: var(--canvas-alt);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-ink: var(--accent-ink);
+  --color-frame: var(--frame);
+  --font-sans: var(--font-geist-sans, ui-sans-serif), system-ui, -apple-system,
+    "Segoe UI", Roboto, sans-serif;
+  --font-mono: var(--font-geist-mono, ui-monospace), SFMono-Regular, Menlo,
+    monospace;
 }
 
 html {
   scroll-behavior: smooth;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
 body {
-  background: var(--background);
-  color: var(--foreground);
-  letter-spacing: 0.01em;
+  background: var(--canvas);
+  color: var(--ink);
   text-rendering: optimizeLegibility;
+  transition:
+    background-color 300ms ease,
+    color 300ms ease;
 }
 
-.glass-card {
-  @apply w-full bg-transparent p-8 sm:p-12 lg:p-16;
-}
-
-.content-container {
-  @apply mx-auto max-w-7xl px-6 sm:px-10 lg:px-20;
-}
-
-.contact-card {
-  @apply w-full rounded-md bg-transparent p-4 transition-all duration-300;
+/* ---------------------------------------------------------------
+   Shared primitives
+   --------------------------------------------------------------- */
+.shell {
+  @apply mx-auto w-full max-w-6xl px-5 sm:px-8 lg:px-12;
 }
 
 .section-anchor {
-  scroll-margin-top: 5.75rem;
+  scroll-margin-top: 7rem;
+}
+
+.card {
+  position: relative;
+  isolation: isolate;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  @apply rounded-2xl;
+}
+
+.chip {
+  background: var(--accent-soft);
+  color: var(--accent);
+  @apply inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold;
+}
+
+.tag {
+  border: 1px solid var(--line);
+  color: var(--muted);
+  @apply inline-flex items-center rounded-full px-2.5 py-1 text-[0.7rem] font-medium;
+}
+
+/* Oversized display type for the hero */
+.display {
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 0.92;
+  font-size: clamp(3rem, 11vw, 7.5rem);
+}
+
+.eyebrow {
+  color: var(--muted);
+  @apply text-[0.7rem] font-semibold uppercase tracking-[0.28em];
+}
+
+/* Code bubble, carried over from the previous design */
+.chat-bubble {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  @apply rounded-2xl px-5 py-3;
+}
+
+.chat-pre {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  color: var(--accent);
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  @apply text-sm leading-7;
+}
+
+/* ---------------------------------------------------------------
+   Ambient background: drifting accent glows + fine grain.
+   Fixed, behind everything, and never interactive.
+   --------------------------------------------------------------- */
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ambient span {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(100px);
+  /* Kept low so body text keeps its contrast ratio over the glow. */
+  opacity: 0.34;
+}
+
+[data-theme="dark"] .ambient span {
+  opacity: 0.26;
+}
+
+.ambient span:nth-child(1) {
+  width: 38rem;
+  height: 38rem;
+  top: -14rem;
+  right: -10rem;
+  background: var(--accent);
+  animation: drift-a 26s ease-in-out infinite;
+}
+
+.ambient span:nth-child(2) {
+  width: 30rem;
+  height: 30rem;
+  top: 45%;
+  left: -12rem;
+  background: var(--frame);
+  animation: drift-b 32s ease-in-out infinite;
+}
+
+.ambient span:nth-child(3) {
+  width: 26rem;
+  height: 26rem;
+  bottom: -10rem;
+  right: 15%;
+  background: var(--accent);
+  opacity: 0.25;
+  animation: drift-a 38s ease-in-out infinite reverse;
+}
+
+/* Fine grain stops the large gradients from banding */
+.ambient::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@keyframes drift-a {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-4rem, 3rem, 0) scale(1.12); }
+}
+
+@keyframes drift-b {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(5rem, -3rem, 0) scale(0.9); }
+}
+
+/* ---------------------------------------------------------------
+   Scroll / reading progress
+   --------------------------------------------------------------- */
+.progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  z-index: 60;
+  width: 100%;
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, var(--accent), var(--frame));
+  will-change: transform;
+}
+
+/* ---------------------------------------------------------------
+   Cursor spotlight on cards (driven by --mx / --my, no re-renders)
+   --------------------------------------------------------------- */
+.spotlight {
+  position: relative;
+  isolation: isolate;
+}
+
+/* Overlay sits above the surface but below nothing interactive, and never
+   swallows pointer events. A faint accent tint keeps text readable. */
+.card::after,
+.spotlight::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 320ms ease;
+  background: radial-gradient(
+    18rem circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--accent) 14%, transparent),
+    transparent 60%
+  );
+}
+
+.card:hover::after,
+.spotlight:hover::after {
+  opacity: 1;
+}
+
+/* ---------------------------------------------------------------
+   Seamless tech marquee
+   --------------------------------------------------------------- */
+.marquee {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  gap: 0.75rem;
+  animation: slide 38s linear infinite;
+}
+
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes slide {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+/* Section heading rule draws outwards when scrolled into view */
+.rule-grow {
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.rule-grow.is-in {
+  transform: scaleX(1);
+}
+
+/* Underline that wipes in on hover */
+.link-underline {
+  background-image: linear-gradient(var(--accent), var(--accent));
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 300ms ease;
+}
+
+.link-underline:hover {
+  background-size: 100% 1px;
+}
+
+/* ---------------------------------------------------------------
+   Skills: category tiles + brand-coloured technology pills.
+   --cat is the category hue, --brand the technology's own colour.
+   --------------------------------------------------------------- */
+.skill-card {
+  break-inside: avoid;
+}
+
+.cat-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.75rem;
+  color: var(--cat);
+  background: color-mix(in srgb, var(--cat) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--cat) 28%, transparent);
+  transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.skill-card:hover .cat-icon {
+  transform: rotate(-6deg) scale(1.08);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 9999px;
+  border: 1px solid var(--line);
+  background: var(--canvas);
+  padding: 0.3rem 0.65rem 0.3rem 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--muted);
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+
+.pill:hover {
+  transform: translateY(-2px);
+  color: var(--ink);
+  border-color: color-mix(in srgb, var(--brand) 60%, transparent);
+}
+
+.pill-icon {
+  color: var(--muted);
+  transition: color 180ms ease;
+}
+
+.pill:hover .pill-icon {
+  color: var(--brand);
+}
+
+/* "Currently Learning" reads as in-progress rather than owned */
+.skill-card[data-learning="true"] {
+  border-style: dashed;
+}
+
+/* Registering --cat as a colour lets it transition between projects.
+   Without @property support the hue simply snaps - an acceptable fallback. */
+@property --cat {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #14b8a6;
+}
+
+/* Cover artwork: tinted gradient + watermark icon, no fake screenshots */
+.cover {
+  position: relative;
+  transition: --cat 420ms ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--cat) 24%, transparent);
+  background:
+    radial-gradient(
+      120% 120% at 18% 8%,
+      color-mix(in srgb, var(--cat) 28%, transparent),
+      transparent 68%
+    ),
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--cat) 14%, transparent),
+      transparent 70%
+    );
+}
+
+.cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.5;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--cat) 12%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--cat) 12%, transparent) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+.cover-icon {
+  position: relative;
+  z-index: 1;
+  width: 32%;
+  height: auto;
+  max-width: 3.5rem;
+  color: var(--cat);
+  opacity: 0.75;
+  transition: transform 400ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.card:hover .cover-icon,
+a:hover .cover-icon {
+  transform: scale(1.1) rotate(-4deg);
+}
+
+/* Vertical rail for timeline-style lists */
+.rail {
+  position: relative;
+  padding-left: 1.6rem;
+}
+
+.rail::before {
+  content: "";
+  position: absolute;
+  left: 0.32rem;
+  top: 0.4rem;
+  bottom: 0.4rem;
+  width: 1px;
+  background: linear-gradient(var(--accent), transparent);
+}
+
+.rail-dot {
+  position: absolute;
+  left: 0;
+  top: 0.45rem;
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 9999px;
+  background: var(--canvas);
+  border: 2px solid var(--accent);
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-}
-
-/* Floating chat-bubble styles */
-@keyframes float-bob {
-  0% {
-    transform: translateY(0);
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
-  25% {
-    transform: translateY(-10px);
+  /* no reveal animation means content must start at its final state */
+  .rule-grow {
+    transform: scaleX(1);
   }
-  50% {
-    transform: translateY(0);
+  .ambient span {
+    animation: none;
   }
-  75% {
-    transform: translateY(6px);
-  }
-  100% {
-    transform: translateY(0);
-  }
-}
-
-.chat-bg {
-  background: radial-gradient(
-    circle at 10% 10%,
-    rgba(19, 40, 66, 0.6) 0%,
-    rgba(6, 10, 21, 0.9) 50%,
-    rgba(2, 6, 12, 1) 100%
-  );
-}
-
-.chat-wrapper {
-  min-height: 60vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2rem;
-}
-
-.chat-bubble {
-  max-width: 560px;
-  width: min(94%, 560px);
-  border-radius: 30px;
-  /* subtle diagonal gradient for premium depth */
-  background: linear-gradient(
-    135deg,
-    rgba(12, 26, 42, 0.55),
-    rgba(6, 12, 20, 0.45)
-  );
-  border: 1px solid rgba(124, 255, 244, 0.12);
-  /* outer glow + soft inner shadow */
-  box-shadow:
-    0 18px 40px rgba(6, 140, 160, 0.1),
-    0 3px 10px rgba(3, 12, 20, 0.5) inset;
-  backdrop-filter: blur(8px) saturate(125%);
-  padding: 12px 22px;
-  animation: float-bob 6.2s ease-in-out infinite;
-  transition:
-    box-shadow 260ms cubic-bezier(0.2, 0.9, 0.2, 1),
-    transform 260ms cubic-bezier(0.2, 0.9, 0.2, 1);
-}
-
-.chat-bubble:hover {
-  transform: translateY(-8px) scale(1.01);
-  box-shadow:
-    0 34px 80px rgba(6, 140, 160, 0.16),
-    0 6px 22px rgba(3, 12, 20, 0.55) inset;
-}
-
-.chat-pre {
-  font-family:
-    ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono",
-    "JetBrains Mono", monospace;
-  color: rgba(170, 235, 245, 0.95);
-  line-height: 1.7;
-  white-space: pre-wrap;
-  word-break: break-word;
-  margin: 0;
-  font-size: 1rem;
-  letter-spacing: 0.02em;
-  padding: 2px 4px;
-  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
-}
-
-.typing-cursor::after {
-  content: "\00a0";
-  display: inline-block;
-  width: 10px;
-  height: 18px;
-  background: linear-gradient(
-    90deg,
-    rgba(124, 255, 244, 0.95) 0%,
-    rgba(124, 255, 244, 0.65) 100%
-  );
-  margin-left: 6px;
-  border-radius: 2px;
-  animation: blink 1s steps(2, start) infinite;
-}
-
-@keyframes blink {
-  0% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0;
-  }
-  100% {
-    opacity: 1;
+  .skill-card:hover .cat-icon,
+  .pill:hover,
+  .card:hover .cover-icon,
+  a:hover .cover-icon {
+    transform: none;
   }
 }
